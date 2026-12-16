@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Can Act After Hours?</title>
+<style>
+:root{color-scheme:light;--ink:#172c43;--muted:#42566b;--navy:#16385a;--teal:#006f68;--amber:#915000;--line:#becbd7;--bg:#edf3f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:clamp(1rem,1.85vw,1.32rem)/1.4 system-ui,sans-serif}main{max-width:86rem;margin:auto;padding:clamp(1rem,3vw,2.5rem)}h1{margin:.1rem 0;font-size:clamp(2.3rem,5vw,4.2rem);letter-spacing:-.045em;line-height:1.1}p{margin:.45rem 0 .85rem}h2{font-size:1.18em;margin:.2em 0}.eyebrow{font-size:.83em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}.card{padding:clamp(.9rem,2vw,1.6rem);margin:.9rem 0;background:white;border:1px solid var(--line);border-radius:14px}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem 1rem}input{width:min(100%,20rem);accent-color:var(--navy)}button{font:inherit;background:white;color:var(--navy);border:2px solid var(--navy);border-radius:8px;padding:.24em .7em;cursor:pointer}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #5b31a5;outline-offset:4px}.track{display:flex;width:100%;height:24px;background:#e2ebf4;border-radius:5px;overflow:hidden}.part{height:100%;background:var(--navy);border-right:2px solid white}.wait{background:repeating-linear-gradient(135deg,#915000 0 8px,#b76d13 8px 14px)}.verify{background:var(--teal)}.label{display:flex;gap:1rem;justify-content:space-between;align-items:baseline}.label strong{font-size:1.34em;white-space:nowrap}.muted,.legend{color:var(--muted);font-size:.86em}.legend{display:flex;flex-wrap:wrap;gap:.3em 1em;margin-top:.65rem}.result{border-left:6px solid var(--teal);padding-left:.8em;margin:.95em 0 .15em;font-weight:750}.prompts li{margin:.5em 0}a{color:#175486}summary{cursor:pointer;font-weight:700}footer{margin:1rem 0;font-size:.85em}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">Discussion exercise · Illustrative minutes</div>
+<h1>Who can act after hours?</h1>
+<p>A utility gets an alert about a vendor remote-access account. The plant reports normal operation. Who can act, and how do you know it worked?</p>
+<section class="card" aria-labelledby="compare"><h2 id="compare">Compare two authorization paths</h2>
+<div class="controls"><label for="delay">Extra time to get approval: <output id="minutes" for="delay">20</output> min</label><input id="delay" type="range" min="0" max="60" step="5" value="20"><button type="button" id="reset">Reset</button></div>
+<div class="label"><h2>Case-by-case approval</h2><strong id="approvalTotal">45 min</strong></div>
+<div class="track" aria-hidden="true"><i class="part" style="width:11.76%"></i><i class="part wait" id="waitBar" style="width:23.53%"></i><i class="part" style="width:8.24%"></i><i class="part verify" style="width:9.41%"></i></div>
+<div class="label"><h2>Narrow, preapproved action</h2><strong id="preTotal">25 min</strong></div>
+<div class="track" aria-hidden="true"><i class="part" style="width:11.76%"></i><i class="part" style="width:8.24%"></i><i class="part verify" style="width:9.41%"></i></div>
+<div class="legend"><span>Reach the right roles: 10 min</span><span>Extra approval: striped segment</span><span>Carry out approved action: 7 min</span><span>Verify access and safe service: 8 min</span></div>
+<p class="result" id="result" role="status">In this example, the extra approval step adds 20 minutes. Both paths end only after access and safe service are verified.</p>
+<p class="muted">Both bars use a fixed 0–85 minute scale and display invented timings, not benchmarks or predictions. The paths differ only in the extra approval wait. A preapproval applies only within documented limits; if the action could affect the process or its impact is unclear, the operating authority decides.</p></section>
+<section class="card"><details><summary>Facilitator prompts and sources</summary><ol class="prompts">
+<li>The primary contact does not pick up. Who is the backup, and what confirmed channel reaches them?</li>
+<li>The provider proposes pausing just the affected remote access. What is already approved, who can act, and who decides if the scope may affect operations?</li>
+<li>The provider reports the account disabled. Who can confirm existing access is ended, and who independently confirms safe service? Record those separately. If either is unverified, record that, not a completion time.</li>
+</ol><p><strong>Leave with:</strong> one gap, one owner, one date to retest. Discussion only; do not touch production systems.</p>
+<footer><a href="https://content.govdelivery.com/accounts/USDHSCISA/bulletins/434989d">CISA defensive recommendations</a> · <a href="https://csrc.nist.gov/pubs/sp/800/82/r3/final">NIST OT security guide</a> · <a href="https://www.epa.gov/cyberwater/cybersecurity-exercises-and-technical-assistance-courses">EPA water-sector exercise assistance</a></footer></details></section>
+<noscript>JavaScript is off. The static example shows 45 minutes versus 25 minutes, with 20 minutes of extra approval wait.</noscript>
+</main><script>
+"use strict";
+const by = id => document.getElementById(id);
+const limit = by("delay");
+function update() {
+  const wait = Number(limit.value);
+  const base = 10 + 7 + 8;
+  by("minutes").textContent = wait;
+  by("approvalTotal").textContent = (base + wait) + " min";
+  by("preTotal").textContent = base + " min";
+  by("waitBar").style.width = (wait / 85 * 100) + "%";
+  by("waitBar").style.display = wait === 0 ? "none" : "block";
+  by("result").textContent = (wait === 0
+    ? "With no extra approval wait, both paths take 25 minutes in this example."
+    : "In this example, the extra approval step adds " + wait + " minutes.") +
+    " Both paths end only after access and safe service are verified.";
+}
+limit.addEventListener("input", update);
+by("reset").addEventListener("click", () => { limit.value = limit.defaultValue; update(); });
+update();
+</script></body></html>
